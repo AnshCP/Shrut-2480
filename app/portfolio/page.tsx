@@ -1,65 +1,95 @@
 "use client"
 
 import Link from "next/link"
+import { useEffect, useState } from "react"
 import { Badge } from "@/components/ui/badge"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { ExternalLink, Package, Printer, Layers } from "lucide-react"
 import Image from "next/image"
 
+const iconMap = {
+  Layers: <Layers className="w-6 h-6" />,
+  Package: <Package className="w-6 h-6" />,
+  Printer: <Printer className="w-6 h-6" />,
+};
+
 export default function PortfolioPage() {
-  const portfolioItems = [
+  const [portfolioItems, setPortfolioItems] = useState([]) as any;
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch('http://localhost:3001/portfolio')
+      .then(res => res.json())
+      .then(data => {
+        setPortfolioItems(data);
+        setLoading(false);
+      })
+      .catch(() => {
+        setLoading(false);
+      });
+
+      category: "FMCG",
+      description: "Bold, shelf-ready FMCG packs with vibrant color systems and clear brand hierarchy.",
+      image: "/portfolio/colorful-fmcg-packaging.png",
+      icon: <Layers className="w-6 h-6" />,
+      color: "from-pink-500 to-yellow-500",
+    },
     {
-      title: "Pharmaceutical Packaging Solutions",
+      title: "Diverse Food & Beverage Packaging",
+      category: "Food & Beverage",
+      description: "End-to-end packaging solutions for snacks, beverages, and pantry staples.",
+      image: "/portfolio/diverse-food-beverage-packaging.png",
+      icon: <Package className="w-6 h-6" />,
+      color: "from-emerald-500 to-green-600",
+    },
+    {
+      title: "Pharmaceutical Packaging",
       category: "Healthcare",
-      description:
-        "Complete packaging solutions for pharmaceutical companies including tamper-evident designs and regulatory compliance.",
-      image: "/services/pharmaceutical-packaging.png",
+      description: "Regulatory-compliant, tamper-evident designs for healthcare products.",
+      image: "/portfolio/pharmaceutical-packaging.png",
       icon: <Layers className="w-6 h-6" />,
       color: "from-cyan-500 to-blue-600",
     },
     {
-      title: "Digital Printing Solutions",
-      category: "Digital Services",
-      description:
-        "High-quality digital printing services for marketing materials, banners, and promotional items with fast turnaround times.",
-      image: "/portfolio/digital-printing.png",
-      icon: <Package className="w-6 h-6" />,
-      color: "from-pink-500 to-purple-600",
-    },
-    {
-      title: "Custom Label Collections",
-      category: "Labels",
-      description: "Vibrant custom label designs featuring popular characters, themes, and branding elements.",
-      image: "/services/colorful-custom-stickers.png",
-      icon: <Printer className="w-6 h-6" />,
-      color: "from-yellow-500 to-orange-600",
-    },
-    {
-      title: "Premium Brand Packaging",
-      category: "Luxury",
-      description: "High-end packaging solutions with special finishes, embossing, and premium materials.",
-      image: "/services/luxury-premium-packaging.png",
-      icon: <Package className="w-6 h-6" />,
-      color: "from-purple-500 to-indigo-600",
-    },
-    {
       title: "Corporate Branding Materials",
       category: "Corporate",
-      description:
-        "Complete corporate identity and branding material sets including business cards, letterheads, and promotional items.",
-      image: "/services/corporate-branding-materials.png",
+      description: "Complete identity suites: business cards, letterheads, and presentation material.",
+      image: "/portfolio/corporate-branding-materials.png",
       icon: <Printer className="w-6 h-6" />,
       color: "from-blue-500 to-indigo-600",
     },
     {
+      title: "Luxury Premium Packaging",
+      category: "Luxury",
+      description: "Premium rigid boxes with special finishes, embossing, and gold accents.",
+      image: "/portfolio/luxury-premium-packaging.png",
+      icon: <Package className="w-6 h-6" />,
+      color: "from-purple-500 to-indigo-600",
+    },
+    {
+      title: "Colorful Custom Stickers",
+      category: "Stickers",
+      description: "High-impact stickers for branding, giveaways, and packaging seals.",
+      image: "/portfolio/colorful-custom-stickers.png",
+      icon: <Printer className="w-6 h-6" />,
+      color: "from-yellow-500 to-orange-600",
+    },
+    {
+      title: "Cosmetic Packaging",
+      category: "Beauty",
+      description: "Clean, minimal aesthetics tailored for cosmetic and personal care brands.",
+      image: "/portfolio/cosmetic-packaging.png",
+      icon: <Layers className="w-6 h-6" />,
+      color: "from-rose-500 to-pink-600",
+    },
+    {
       title: "Bakery Packaging",
-      category: "Food & Beverage",
-      description:
-        "Custom boxes, bags, sleeves, and labels for breads, cookies, pastries, and confectionery—food-safe stocks with premium finishes.",
+      category: "Food",
+      description: "Food-safe cake boxes, pastry sleeves, cookie tins, and branded labels for bakeries.",
       image: "/portfolio/bakery-packaging.png",
       icon: <Package className="w-6 h-6" />,
-      color: "from-amber-500 to-rose-600",
+      color: "from-amber-500 to-yellow-600",
     },
   ]
 
@@ -81,7 +111,7 @@ export default function PortfolioPage() {
           <Badge className="mb-6 neon-card text-pink-400 border border-pink-400/50 px-6 py-2 font-medium tracking-wide shadow-sm neon-pulse">
             Our Portfolio
           </Badge>
-          <h1 className="text-4xl md:text-6xl font-bold mb-8 tracking-tight gradient-text neon-text leading-tight fix-descenders">
+          <h1 className="text-4xl md:text-6xl font-bold mb-8 tracking-tight gradient-text neon-text leading-[1.12] md:leading-[1.1] lg:leading-[1.08]">
             Showcasing Our Best Work
           </h1>
           <p className="text-xl text-gray-300 max-w-4xl mx-auto leading-relaxed">
@@ -94,8 +124,11 @@ export default function PortfolioPage() {
       {/* Portfolio Grid */}
       <section className="py-16">
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {portfolioItems.map((item, index) => (
+          {loading ? (
+            <p className="text-center text-gray-400 col-span-full">Loading portfolio...</p>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {portfolioItems.map((item: any, index: number) => (
               <Card
                 key={index}
                 className="neon-card group overflow-hidden hover:shadow-2xl transition-all duration-500 border border-gray-700/50 shadow-lg bg-gray-800/80 backdrop-blur-sm hover:bg-gray-800 hover:-translate-y-2"
@@ -105,13 +138,16 @@ export default function PortfolioPage() {
                     src={item.image || "/placeholder.svg"}
                     alt={item.title}
                     fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    loading="lazy"
+                    decoding="async"
                     className="object-cover group-hover:scale-110 transition-transform duration-500"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-gray-900/80 to-transparent" />
                   <div
                     className={`absolute top-4 left-4 w-12 h-12 bg-gradient-to-r ${item.color} rounded-xl flex items-center justify-center shadow-lg neon-glow`}
                   >
-                    {item.icon}
+                    {iconMap[item.icon as keyof typeof iconMap] || <Layers className="w-6 h-6" />}
                   </div>
                   <Badge className="absolute top-4 right-4 neon-card text-white border border-cyan-400/30">
                     {item.category}
@@ -156,7 +192,7 @@ export default function PortfolioPage() {
                 30K+
               </div>
               <div className="text-gray-400 text-sm md:text-base font-medium tracking-wide">
-                Cartains Manufactured Everyday
+                Cartons Manufactured Everyday
               </div>
             </div>
             <div className="group">
